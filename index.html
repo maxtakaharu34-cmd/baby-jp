@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no" />
+<meta name="theme-color" content="#fef3c7" />
+<title>未来の赤ちゃん予想</title>
+<link href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+P+One&family=Kosugi+Maru&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box}html,body{margin:0;padding:0;height:100%;overflow:hidden}
+body{font-family:"Kosugi Maru",system-ui,sans-serif;color:#3a2a1c;background:linear-gradient(180deg,#fef9c3,#fde68a,#fed7aa);touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent}
+#app{display:flex;flex-direction:column;height:100dvh;padding:14px;gap:10px;max-width:480px;margin:0 auto}
+.title{font-family:"Mochiy Pop P One",sans-serif;font-size:24px;color:#ec4899;-webkit-text-stroke:2.5px #fff;paint-order:stroke fill;text-shadow:3px 3px 0 #3a2a1c;text-align:center;margin:6px 0}
+.input-card{background:#fff;border:3px solid #3a2a1c;border-radius:14px;padding:14px;box-shadow:3px 3px 0 #3a2a1c;display:flex;flex-direction:column;gap:8px}
+.input-card label{font-size:11px;font-weight:bold;color:#ec4899}
+.input-card input{background:#fff5f8;border:2px solid #3a2a1c;border-radius:8px;padding:10px;font-size:15px;font-family:inherit;width:100%}
+.go{background:#ec4899;color:#fff;border:3px solid #3a2a1c;padding:12px;font-family:"Mochiy Pop P One",sans-serif;font-size:14px;border-radius:12px;cursor:pointer;box-shadow:3px 3px 0 #3a2a1c}
+.go:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #3a2a1c}
+.result{flex:1;background:#fff;border:3px solid #3a2a1c;border-radius:18px;padding:18px;box-shadow:4px 4px 0 #3a2a1c;display:none;flex-direction:column;align-items:center;gap:10px;overflow-y:auto;text-align:center;position:relative}
+.result.show{display:flex;animation:pop .5s}
+@keyframes pop{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+.parents{display:flex;align-items:center;justify-content:center;gap:14px;font-family:"Mochiy Pop P One",sans-serif;font-size:14px}
+.parents .heart{font-size:24px;animation:beat 1s infinite}
+@keyframes beat{0%,100%{transform:scale(1)}50%{transform:scale(1.2)}}
+.babyem{font-size:120px;line-height:1;animation:bounce 1.5s infinite}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.gender{font-family:"Mochiy Pop P One",sans-serif;font-size:18px;background:#fef3c7;border:2px solid #3a2a1c;border-radius:999px;padding:4px 16px}
+.name{font-family:"Mochiy Pop P One",sans-serif;font-size:24px;color:#ec4899}
+.name .yomi{display:block;font-size:11px;opacity:.7;letter-spacing:.2em;margin-top:4px}
+.traits{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}
+.traits span{background:#fce7f3;border:1.5px solid #3a2a1c;border-radius:999px;padding:3px 10px;font-size:11px}
+.future{font-size:12px;line-height:1.7;background:#fff5f8;border:2px dashed #ec4899;border-radius:10px;padding:10px}
+.future b{color:#ec4899}
+.actions{display:flex;gap:8px}
+.actions button{flex:1;background:#fff;color:#3a2a1c;border:3px solid #3a2a1c;padding:10px;font-family:"Mochiy Pop P One",sans-serif;font-size:12px;border-radius:12px;cursor:pointer;box-shadow:2px 2px 0 #3a2a1c}
+.actions .share{background:#1da1f2;color:#fff}
+.actions button:disabled{opacity:.4}
+</style>
+</head>
+<body>
+<div id="app">
+<h1 class="title">未来の赤ちゃん予想 👶</h1>
+<div class="input-card">
+  <label>パパの名前</label>
+  <input id="p1" type="text" placeholder="例: たろう" maxlength="20"/>
+  <label>ママの名前</label>
+  <input id="p2" type="text" placeholder="例: はなこ" maxlength="20"/>
+  <button class="go" id="btn-go">👶 赤ちゃんを予想</button>
+</div>
+<div class="result" id="result">
+  <div class="parents"><span id="rp1">—</span><span class="heart">💖</span><span id="rp2">—</span></div>
+  <div class="babyem" id="emo">👶</div>
+  <div class="gender" id="gen">—</div>
+  <div class="name" id="nm">—</div>
+  <div class="traits" id="traits"></div>
+  <div class="future" id="future">—</div>
+</div>
+<div class="actions">
+  <button id="btn-share" class="share" disabled>🔗 シェア</button>
+</div>
+</div>
+<script>
+(()=>{
+'use strict';
+const SHARE_URL='https://maxtakaharu34-cmd.github.io/baby-jp/';
+const BOY_NAMES=[['蓮','れん'],['湊','みなと'],['陽翔','はると'],['樹','いつき'],['朝陽','あさひ'],['碧','あおい'],['律','りつ'],['翔太','しょうた'],['大翔','ひろと'],['悠真','ゆうま']];
+const GIRL_NAMES=[['陽葵','ひまり'],['凛','りん'],['芽依','めい'],['結菜','ゆいな'],['結愛','ゆあ'],['咲良','さくら'],['詩','うた'],['美桜','みお'],['彩','あや'],['杏','あん']];
+const TRAITS=['人気者','勉強できる','スポーツ得意','音楽の才能','絵が上手','優しい','正義感','リーダー','明るい','賢い','器用','活発','繊細','芯が強い','ユーモア','想像力豊か','集中力','社交的','献身的','負けず嫌い'];
+const FUTURES=['将来は<b>医者</b>かも','<b>YouTuber</b>として活躍','<b>科学者</b>になる才能','<b>アーティスト</b>として開花','<b>スポーツ選手</b>を夢見る','<b>起業家</b>になりそう','<b>パイロット</b>志望','<b>シェフ</b>の道へ','<b>声優</b>になるかも','<b>研究者</b>気質'];
+const $=(id)=>document.getElementById(id);
+function hash(s){let h=0x811c9dc5;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619)>>>0}return h}
+let last=null;
+function go(){
+  const p1=$('p1').value.trim(),p2=$('p2').value.trim();
+  if(!p1||!p2)return;
+  const seed=hash([p1,p2].sort().join('|'));
+  const isGirl=seed%2===0;
+  const names=isGirl?GIRL_NAMES:BOY_NAMES;
+  const nm=names[seed%names.length];
+  const em=isGirl?['👶','🧒','👧'][seed%3]:['👶','🧒','👦'][seed%3];
+  const trs=[];
+  for(let i=0;i<3;i++)trs.push(TRAITS[(seed>>(i*4))%TRAITS.length]);
+  const fut=FUTURES[seed%FUTURES.length];
+  $('rp1').textContent=p1;$('rp2').textContent=p2;
+  $('emo').textContent=em;
+  $('gen').textContent=isGirl?'👧 女の子':'👦 男の子';
+  const nmEl=$('nm');while(nmEl.firstChild)nmEl.removeChild(nmEl.firstChild);
+  nmEl.appendChild(document.createTextNode(nm[0]));
+  const y=document.createElement('span');y.className='yomi';y.textContent=nm[1];nmEl.appendChild(y);
+  const t=$('traits');while(t.firstChild)t.removeChild(t.firstChild);
+  trs.forEach(x=>{const s=document.createElement('span');s.textContent=x;t.appendChild(s)});
+  // safe DOM build for future
+  const f=$('future');while(f.firstChild)f.removeChild(f.firstChild);
+  const parts=fut.split(/(<b>.*?<\/b>)/);
+  parts.forEach(p=>{const m=p.match(/^<b>(.*?)<\/b>$/);if(m){const b=document.createElement('b');b.textContent=m[1];f.appendChild(b)}else f.appendChild(document.createTextNode(p))});
+  $('result').classList.add('show');$('btn-share').disabled=false;
+  last={p1,p2,nm:nm[0],yomi:nm[1],gen:isGirl?'女の子':'男の子'};
+  fanfare();
+}
+let ac=null;const en=()=>{if(!ac)ac=new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume();return ac};
+const beep=(f,d,t='triangle',g=.13)=>{const a=en();const o=a.createOscillator();const gn=a.createGain();o.type=t;o.frequency.value=f;gn.gain.value=g;gn.gain.exponentialRampToValueAtTime(.0001,a.currentTime+d);o.connect(gn).connect(a.destination);o.start();o.stop(a.currentTime+d)};
+const fanfare=()=>{[523,659,784,1047,1318].forEach((f,i)=>setTimeout(()=>beep(f,.18),i*80))};
+$('btn-go').addEventListener('click',()=>{en();go()});
+$('btn-share').addEventListener('click',()=>{
+  if(!last)return;
+  const txt=`${last.p1}と${last.p2}の未来の赤ちゃん：${last.gen}「${last.nm}（${last.yomi}）」 #未来の赤ちゃん予想`;
+  window.open(`https://x.com/intent/post?text=${encodeURIComponent(txt)}&url=${encodeURIComponent(SHARE_URL)}`,'_blank','noopener,noreferrer');
+});
+})();
+</script>
+</body>
+</html>
